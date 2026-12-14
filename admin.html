@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Admin import</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="font:16px system-ui;max-width:480px;margin:24px auto;padding:0 16px">
+<h2>Owner: import the drug data</h2>
+<p>1. Sign in with your owner account.</p><input id="em" type="email" placeholder="Owner email"><input id="pw" type="password" placeholder="Password"><button id="si">Sign in</button>
+<p>2. Choose <b>data.json</b> and import.</p><input id="fl" type="file" accept=".json"><button id="im">Import</button><p id="st" role="status"></p>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+const a=initializeApp(firebaseConfig),auth=getAuth(a),db=getFirestore(a),$=s=>document.querySelector(s),st=t=>$('#st').textContent=t;
+$('#si').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('#em').value.trim().toLowerCase(),$('#pw').value);st('Signed in.')}catch(e){st('Sign-in failed.')}};
+$('#im').onclick=async()=>{try{const f=$('#fl').files[0];const D=JSON.parse(await f.text());const b=writeBatch(db);
+ D.forEach(d=>b.set(doc(db,'drugs','d'+String(d.i).padStart(3,'0')),d));await b.commit();st('Imported '+D.length+' drugs.')}catch(e){st('Failed: '+e.message)}};
+</script></body></html>
